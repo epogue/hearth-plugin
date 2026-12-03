@@ -1,0 +1,7 @@
+{
+  "name": "hearth",
+  "version": "0.1.0",
+  "description": "Ingredient-aware weekly meal planning skill and Hearth MCP integration.",
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json"
+}

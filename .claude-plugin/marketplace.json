@@ -1,0 +1,19 @@
+{
+  "name": "hearth-plugins",
+  "owner": {
+    "name": "Eric Pogue"
+  },
+  "metadata": {
+    "description": "Plugins for Hearth — household kitchen & home OS.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "hearth",
+      "source": "./plugins/hearth",
+      "description": "Ingredient-aware weekly meal planning skill and Hearth MCP integration.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}
