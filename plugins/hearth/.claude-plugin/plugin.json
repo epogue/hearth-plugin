@@ -1,9 +1,10 @@
 {
   "name": "hearth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ingredient-aware weekly meal planning skill and Hearth MCP integration.",
   "author": {
-    "name": "Eric Pogue"
+    "name": "epogue",
+    "url": "https://github.com/epogue"
   },
   "homepage": "https://github.com/epogue/hearth-plugin",
   "repository": "https://github.com/epogue/hearth-plugin",
@@ -13,23 +14,14 @@
     "hearth_mcp_url": {
       "type": "string",
       "title": "Hearth MCP URL",
-      "description": "Full URL to your Hearth MCP endpoint, e.g. https://hearth.example.com/api/mcp",
+      "description": "Full URL to your Hearth MCP endpoint, e.g. https://hearth.example.com/api/mcp. After install, run /mcp and sign in to Hearth in your browser.",
       "sensitive": false
-    },
-    "hearth_mcp_token": {
-      "type": "string",
-      "title": "Hearth MCP Bearer Token",
-      "description": "Bearer token matching HEARTH_MCP_TOKEN on your Hearth instance",
-      "sensitive": true
     }
   },
   "mcpServers": {
     "hearth": {
       "type": "http",
-      "url": "${user_config.hearth_mcp_url}",
-      "headers": {
-        "Authorization": "Bearer ${user_config.hearth_mcp_token}"
-      }
+      "url": "${user_config.hearth_mcp_url}"
     }
   }
 }

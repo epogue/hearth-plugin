@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "hearth": {
-      "command": "node",
-      "args": ["./bin/hearth-mcp.mjs"],
-      "cwd": "."
-    }
-  }
-}

@@ -1,6 +1,6 @@
 # Hearth Plugin
 
-A lightweight plugin bundling the **Hearth Meal Planning** Agent Skill and **Hearth MCP** server connection for **Claude Code** and **OpenAI Codex**.
+A lightweight plugin that bundles the **Hearth Meal Planning** Agent Skill and a connection to your **Hearth MCP** server, for **Claude Code** and **OpenAI Codex**.
 
 Keeping the meal-planning workflow in an on-demand skill (rather than pushing always-on instructions from the MCP server) keeps your base context lean while still giving agents accurate recipe ingredient accounting, oldest-first fridge prioritization, bulk/perishable overlap pairing, and meal-kit scheduling whenever you plan meals.
 
@@ -12,7 +12,23 @@ Keeping the meal-planning workflow in an on-demand skill (rather than pushing al
   - Account for **actual recipe ingredients** via `list_recipes` and `audit_meal_plan_ingredients`
   - Pair dinners and weekly preps to reuse larger-quantity / partial-use perishables (fresh herbs, bunched produce, dairy cartons, bakery packs, opened cans/cartons)
   - Draft without overwriting confirmed plans, plan multi-day leftovers, and support per-person tags (`forWhom`)
-- **Hearth MCP Connection** — connects to your Hearth `/api/mcp` endpoint with bearer auth, without hardcoding any private URL or token in this public repository.
+- **Hearth MCP connection** — points your agent at your own Hearth `/api/mcp` endpoint. You sign in through your browser; no URL, token, or secret is stored in this repository.
+
+## How Authentication Works
+
+Hearth's `/api/mcp` endpoint uses **OAuth 2.1**. There is no shared token to copy or paste.
+
+1. The agent calls `/api/mcp` and gets `401` with a `WWW-Authenticate` header that points to Hearth's OAuth metadata.
+2. The agent registers itself with Hearth automatically (Dynamic Client Registration) and opens your browser.
+3. You sign in to Hearth (if you aren't already) and click **Allow** on the consent page.
+4. The agent receives an access token scoped to your Hearth MCP endpoint and refreshes it automatically. Each agent stores its own tokens in its own credential store.
+
+Requirements:
+
+- A Hearth deployment that has OAuth 2.1 MCP authentication enabled. Instances that still use a pre-shared `HEARTH_MCP_TOKEN` won't work with this plugin version.
+- A browser on the machine running the agent, or a way to open the sign-in URL the agent prints.
+
+To revoke access, sign out in the agent (`/mcp` in Claude Code, `codex mcp logout hearth` in Codex).
 
 ---
 
@@ -23,54 +39,64 @@ Keeping the meal-planning workflow in an on-demand skill (rather than pushing al
 /plugin install hearth@hearth-plugins
 ```
 
-When prompted for plugin configuration (`userConfig`), enter:
-- **Hearth MCP URL**: your Hearth MCP endpoint, e.g. `https://hearth.example.com/api/mcp`
-- **Hearth MCP Bearer Token**: your `HEARTH_MCP_TOKEN` value (stored securely as a sensitive value)
+When prompted for plugin configuration, enter your **Hearth MCP URL**, for example `https://hearth.example.com/api/mcp`.
+
+Then run `/mcp`, select **hearth**, and choose **Authenticate**. Claude Code opens your browser to sign in and approve access.
+
+### Upgrading from 0.1.x
+
+Version 0.1.x asked for a bearer token. Version 0.2.0 no longer uses it and sends no `Authorization` header from plugin settings. After updating, run `/mcp` and authenticate as above.
 
 ---
 
 ## Install in OpenAI Codex
 
-### Option A: Install via Marketplace Plugin
+Codex plugins can't read a per-user URL into a remote MCP server entry, so the Codex plugin ships the **skill only**. You connect the Hearth MCP server once with Codex's built-in HTTP + OAuth support.
 
-Set the two environment variables in your shell profile (`~/.zshrc` / `~/.bashrc`):
+1. Add the marketplace and install the plugin (skill):
 
-```bash
-export HEARTH_MCP_URL="https://hearth.example.com/api/mcp"
-export HEARTH_MCP_TOKEN="your-hearth-mcp-token"
-```
+   ```bash
+   codex plugin marketplace add epogue/hearth-plugin
+   codex plugin add hearth@hearth-plugins
+   ```
 
-Then add the marketplace and install the plugin:
+2. Add your Hearth MCP server. Codex detects that the server needs OAuth and opens your browser to sign in:
 
-```bash
-codex plugin marketplace add epogue/hearth-plugin
-codex plugin add hearth
-```
+   ```bash
+   codex mcp add hearth --url https://hearth.example.com/api/mcp
+   ```
 
-The Codex plugin uses a zero-dependency Node.js bridge ([`plugins/hearth/bin/hearth-mcp.mjs`](plugins/hearth/bin/hearth-mcp.mjs)) so `HEARTH_MCP_URL` and `HEARTH_MCP_TOKEN` stay out of source control.
+   If the browser doesn't open, or you closed it, run `codex mcp login hearth`. On a machine without a browser, run `codex mcp login hearth --no-browser`, open the printed URL elsewhere, and paste the final callback URL back into the prompt.
 
-### Option B: Native HTTP MCP in `~/.codex/config.toml` + Skill Only
+3. Check the connection. `codex mcp list` should show `hearth` with **Auth** set to `OAuth`.
 
-If you prefer Codex's native HTTP MCP transport directly in `~/.codex/config.toml`:
+The equivalent `~/.codex/config.toml` entry is:
 
 ```toml
 [mcp_servers.hearth]
 url = "https://hearth.example.com/api/mcp"
-bearer_token_env_var = "HEARTH_MCP_TOKEN"
 ```
 
-And symlink or copy `plugins/hearth/skills/hearth-meal-planning` into `~/.codex/skills/hearth-meal-planning`.
+### Upgrading from 0.1.x
+
+Version 0.1.x ran a local Node.js bridge and read `HEARTH_MCP_URL` and `HEARTH_MCP_TOKEN` from your shell. After updating:
+
+1. Remove `HEARTH_MCP_TOKEN` (and `HEARTH_MCP_URL`, unless something else uses it) from your shell profile.
+2. If you added `bearer_token_env_var = "HEARTH_MCP_TOKEN"` to `~/.codex/config.toml`, delete that line.
+3. Follow steps 2–3 above.
 
 ---
 
 ## Install Skill Only (Antigravity, Cursor, or other Agent Skills clients)
 
-Copy or symlink `plugins/hearth/skills/hearth-meal-planning` into your client's skills directory (for example `~/.claude/skills/`, `~/.codex/skills/`, or your project's skills folder).
+Copy or symlink `plugins/hearth/skills/hearth-meal-planning` into your client's skills directory (for example `~/.claude/skills/`, `~/.codex/skills/`, or your project's skills folder). Connect the client to your Hearth `/api/mcp` URL with its own remote MCP settings; any client that supports MCP OAuth 2.1 with Dynamic Client Registration can sign in.
 
 ---
 
 ## Development & Tests
 
+Requires Node.js 20 or newer. The tests check that the manifests are valid and aligned, and that the repository contains no hardcoded tokens or bearer headers.
+
 ```bash
-node --test test/hearth-mcp.test.mjs
+node --test
 ```

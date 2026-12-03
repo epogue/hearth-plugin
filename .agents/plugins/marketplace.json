@@ -1,7 +1,7 @@
 {
   "name": "hearth-plugins",
   "owner": {
-    "name": "Eric Pogue"
+    "name": "epogue"
   },
   "interface": {
     "displayName": "Hearth Plugins"
@@ -9,8 +9,8 @@
   "plugins": [
     {
       "name": "hearth",
-      "description": "Ingredient-aware weekly meal planning skill and Hearth MCP integration.",
-      "version": "0.1.0",
+      "description": "Ingredient-aware weekly meal planning skill for Hearth. Pair it with your Hearth MCP server over OAuth.",
+      "version": "0.2.0",
       "source": {
         "source": "local",
         "path": "./plugins/hearth"
