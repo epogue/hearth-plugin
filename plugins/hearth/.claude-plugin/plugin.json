@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Ingredient-aware weekly meal planning skill and Hearth MCP integration.",
   "author": {
-    "name": "epogue",
+    "name": "Elliott Pogue",
     "url": "https://github.com/epogue"
   },
   "homepage": "https://github.com/epogue/hearth-plugin",

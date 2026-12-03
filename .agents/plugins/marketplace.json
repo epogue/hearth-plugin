@@ -1,7 +1,7 @@
 {
   "name": "hearth-plugins",
   "owner": {
-    "name": "epogue"
+    "name": "Elliott Pogue"
   },
   "interface": {
     "displayName": "Hearth Plugins"
