@@ -16,7 +16,7 @@ Before proposing any meals, call these Hearth MCP tools so every decision is gro
 3. `get_week_plan` — existing daily meals, weekly batch preps, recent dinners for leftovers, and active/unscheduled meal kits.
 4. `get_grocery_list` — anything already on the open grocery list.
 5. `audit_meal_plan_ingredients` — deterministic breakdown of urgent fridge items, on-hand fridge/pantry recipe matches, shared overlaps, stranded single-use perishables with Recipe Box pairings, and top Recipe Box overlap clusters.
-6. `list_recipes` (pass `limit: 100`, or filter by `ingredients`, `wantToCookOnly`, `favoritesOnly`, `maxMinutes`) — read real recipe ingredients, `buyIngredients`, tags, `wantToCook`, and `lastMadeAt`. Call `get_recipe` for any candidate where you want full cook notes or instructions.
+6. `list_recipes` (pass `limit: 100`, or filter by `ingredients`, `wantToCookOnly`, `favoritesOnly`, `maxMinutes`) — read real recipe ingredients, `buyIngredients`, tags, `wantToCook`, and `lastMadeAt`. Call `get_recipe` for any candidate where you want full notes or instructions.
 
 ## 2. Prioritization Rules
 
