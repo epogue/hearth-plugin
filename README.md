@@ -9,7 +9,7 @@ Keeping the meal-planning workflow in an on-demand skill (rather than pushing al
 - **Skill (`hearth-meal-planning`)** — teaches agents to:
   - Check **In the Fridge** first (prioritizing `CHECK FRESHNESS` and `EAT SOON` items, fridge sauces/components, and tracked pantry items)
   - Schedule unscheduled meal kits respecting delivery dates, cook times, and freshness
-  - Account for **actual recipe ingredients** via `list_recipes` and `audit_meal_plan_ingredients`
+  - Account for **actual recipe ingredients** via `get_recipes` and `audit_meal_plan`
   - Pair dinners and weekly preps to reuse larger-quantity / partial-use perishables (fresh herbs, bunched produce, dairy cartons, bakery packs, opened cans/cartons)
   - Draft without overwriting confirmed plans, plan multi-day leftovers, and support per-person tags (`forWhom`)
 - **Hearth MCP connection** — points your agent at your own Hearth `/api/mcp` endpoint. You sign in through your browser; no URL, token, or secret is stored in this repository.

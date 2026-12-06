@@ -11,12 +11,9 @@ Use this skill when building, updating, or auditing a household meal plan using 
 
 Before proposing any meals, call these Hearth MCP tools so every decision is grounded in actual data (never guess recipe ingredients from titles):
 
-1. `get_household_context` — dietary preferences, pantry staples, appliances, and weeknight/daycare schedule rules.
-2. `list_kitchen_items` — active fridge (sorted oldest-first with `freshnessTone`), pantry, and freezer items.
-3. `get_week_plan` — existing daily meals, weekly batch preps, recent dinners for leftovers, and active/unscheduled meal kits.
-4. `get_grocery_list` — anything already on the open grocery list.
-5. `audit_meal_plan_ingredients` — deterministic breakdown of urgent fridge items, on-hand fridge/pantry recipe matches, shared overlaps, stranded single-use perishables with Recipe Box pairings, and top Recipe Box overlap clusters.
-6. `list_recipes` (pass `limit: 100`, or filter by `ingredients`, `wantToCookOnly`, `favoritesOnly`, `maxMinutes`) — read real recipe ingredients, `buyIngredients`, tags, `wantToCook`, and `lastMadeAt`. Call `get_recipe` for any candidate where you want full notes or instructions.
+1. `get_household_state` — returns household memory (dietary preferences, pantry staples, appliances, schedule rules), active fridge/pantry/freezer items (sorted oldest-first with `freshnessTone`), the weekly meal plan & batch preps, recent dinners for leftovers, active/unscheduled meal kits, and open groceries in a single call.
+2. `audit_meal_plan` — deterministic breakdown of urgent fridge items, on-hand fridge/pantry recipe matches, shared overlaps, stranded single-use perishables with Recipe Box pairings, and top Recipe Box overlap clusters.
+3. `get_recipes` (pass `limit: 100`, or filter by `ingredients`, `wantToCookOnly`, `favoritesOnly`, `maxMinutes`) — read real recipe ingredients, `buyIngredients`, tags, `wantToCook`, and `lastMadeAt`. Pass `recipeId` for any candidate where you want full notes or instructions.
 
 ## 2. Prioritization Rules
 
@@ -24,7 +21,7 @@ Follow this order when filling out the week:
 
 1. **Protect already-confirmed plans.** Never overwrite `planned` or `cooked` meals, date nights, or scheduled meal kits unless the user explicitly asks to replace them (`force: true`). Default new suggestions to `status: "draft"` unless asked to lock them in as `"planned"`.
 2. **Fridge-first & oldest-first.** Prioritize active fridge items marked `urgent` (`Check freshness`, 4d+ cooked / 14d+ sauces) and `soon` (`Eat soon`, 3d+ cooked / 7d+ sauces) before new cooking. Build meals that consume fridge sauces/components (e.g., pesto, rotisserie chicken) and tracked pantry/freezer items (e.g., tortilla chips, croutons, canned beans).
-3. **Place unscheduled meal kits next.** Schedule active meal kits (e.g., Hello Fresh) onto the best-fitting open nights via `plan_meal` with `mealKitId` and `status: "draft"`:
+3. **Place unscheduled meal kits next.** Schedule active meal kits (e.g., Hello Fresh) onto the best-fitting open nights via `manage_meal_plan` (`action: "plan_meal"`, `mealKitId`, `status: "draft"`):
    - Never schedule before `deliveryDate`.
    - Match cook time to weeknight schedule limits.
    - Put seafood and delicate greens earlier in the week.
@@ -35,19 +32,19 @@ Follow this order when filling out the week:
      - **Bunched / head produce:** celery, carrots, scallions/green onions, kale, spinach, arugula, cabbage, lemons, limes, ginger, chiles, mushrooms.
      - **Refrigerated dairy:** buttermilk, heavy cream, sour cream, crème fraîche, yogurt, ricotta, feta, goat cheese.
      - **Multi-unit bakery & opened cans/cartons:** tortillas, buns, sourdough/bread, broth/stock, tomato paste, coconut milk, chipotles, miso, tahini.
-   - Use `audit_meal_plan_ingredients` with `candidateRecipeIds` or `matchIngredients` to find exact Recipe Box pairings.
+   - Use `audit_meal_plan` with `candidateRecipeIds` or `matchIngredients` to find exact Recipe Box pairings.
 5. **Balance variety & household rhythm.**
    - Vary proteins and cuisines across the week.
    - Favor `wantToCook` and `isFavorite` recipes when they fit; avoid repeating dishes with a very recent `lastMadeAt` unless asked.
-   - Typical household cadence: **1–2 batch breakfast preps** and **1–2 batch lunch preps** (`plan_weekly_prep`), nightly dinners, **multi-day dinner leftovers as lunches** (`plan_meal` with `slot: "lunch"` and `leftoverFromPlanId`, bumping the source dinner `scale` to `1.5` or `2` when stretching 2+ days), and **kid-specific preps / daycare lunches** tagged with `forWhom` (e.g., `"Kids"`) and `addToSlot: true` so slots hold multiple items without collisions.
+   - Typical household cadence: **1–2 batch breakfast preps** and **1–2 batch lunch preps** (`manage_meal_plan` with `action: "plan_prep"`), nightly dinners, **multi-day dinner leftovers as lunches** (`manage_meal_plan` with `action: "plan_meal"`, `slot: "lunch"`, and `leftoverFromPlanId`, bumping the source dinner `scale` to `1.5` or `2` when stretching 2+ days), and **kid-specific preps / daycare lunches** tagged with `forWhom` (e.g., `"Kids"`) and `addToSlot: true` so slots hold multiple items without collisions.
 
 ## 3. Draft, Audit, and Refine
 
-1. Write drafts using `plan_meal` and `plan_weekly_prep` (keep `prepNote` concise, without `"Drafted by..."` prefixes).
-2. **Audit before finishing:** Call `audit_meal_plan_ingredients` on the drafted week (`includeDrafts: true`).
+1. Write drafts using `manage_meal_plan` (`action: "plan_meal"` and `action: "plan_prep"`, keeping `prepNote` concise without `"Drafted by..."` prefixes).
+2. **Audit before finishing:** Call `audit_meal_plan` on the drafted week (`includeDrafts: true`).
    - Check `fridgeUrgentItems` to verify urgent/eat-soon items are addressed.
    - Check `singleUsePerishables` — if a drafted meal buys a single-use herb bunch, carton, or head with a clean `suggestedPairingRecipes` match, consider swapping a draft or adding a matching weekly prep.
-3. Only build/update groceries if asked (`build_groceries_from_week`), and save any new lasting rules/preferences with `save_household_memory`.
+3. Only build/update groceries if asked (`manage_lists` with `action: "build_groceries_from_week"`), and save any new lasting rules/preferences with `save_household_memory`.
 
 ## 4. Present the Plan
 

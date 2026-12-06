@@ -82,7 +82,9 @@ describe('plugin manifests', () => {
       'utf8',
     );
     assert.match(skillText, /^---\nname: hearth-meal-planning\n/);
-    assert.match(skillText, /audit_meal_plan_ingredients/);
+    assert.match(skillText, /get_household_state/);
+    assert.match(skillText, /audit_meal_plan\b/);
+    assert.match(skillText, /manage_meal_plan/);
   });
 });
 
