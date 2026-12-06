@@ -87,6 +87,32 @@ Version 0.1.x ran a local Node.js bridge and read `HEARTH_MCP_URL` and `HEARTH_M
 
 ---
 
+## Install in ChatGPT
+
+For ChatGPT (including personal assistants that support installed plugins), build an
+instance-specific portable plugin package. This keeps your instance address out of
+the public repository and reuses the same meal-planning skill.
+
+1. Clone this repository and run (requires Python 3):
+
+   ```bash
+   python3 scripts/build-chatgpt-plugin.py --url https://hearth.example.com/api/mcp
+   ```
+
+2. Upload `dist/hearth-chatgpt.zip` using ChatGPT's Plugin Creator (or the
+   supported private plugin upload flow for your account).
+3. Install the resulting plugin, connect Hearth, sign in and approve the OAuth
+   consent if prompted. Test with a read-only meal plan lookup before making
+   changes.
+
+The archive includes the portable Agent Plugins manifest, the shared skill, and
+a streamable HTTP MCP configuration using OAuth dynamic client registration.
+It contains no authentication secrets. Keep the generated archive private if
+your instance address is private. Availability of custom connections and tools
+depends on your ChatGPT plan and workspace.
+
+---
+
 ## Install Skill Only (Antigravity, Cursor, or other Agent Skills clients)
 
 Copy or symlink `plugins/hearth/skills/hearth-meal-planning` into your client's skills directory (for example `~/.claude/skills/`, `~/.codex/skills/`, or your project's skills folder). Connect the client to your Hearth `/api/mcp` URL with its own remote MCP settings; any client that supports MCP OAuth 2.1 with Dynamic Client Registration can sign in.
@@ -95,7 +121,7 @@ Copy or symlink `plugins/hearth/skills/hearth-meal-planning` into your client's 
 
 ## Development & Tests
 
-Requires Node.js 20 or newer. The tests check that the manifests are valid and aligned, and that the repository contains no hardcoded tokens or bearer headers.
+Requires Node.js 20 or newer and Python 3 for the ChatGPT packaging tests. The tests check that the manifests are valid and aligned, and that the repository contains no hardcoded tokens or bearer headers.
 
 ```bash
 node --test

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -110,6 +111,34 @@ describe('public repository hygiene', () => {
       for (const match of text.matchAll(/https?:\/\/([a-z0-9.-]*hearth[a-z0-9.-]*)/gi)) {
         assert.match(match[1], /(^|\.)example\.(com|org|net)$/, `${rel}: ${match[0]}`);
       }
+    }
+  });
+});
+
+describe('ChatGPT packaging', () => {
+  it('generates the portable package from the shared skill with instance OAuth configuration', () => {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hearth-plugin-'));
+    try {
+      const archive = path.join(temp, 'hearth.zip');
+      execFileSync('python3', ['scripts/build-chatgpt-plugin.py', '--url',
+        'https://hearth.example.com/api/mcp', '--output', archive], { cwd: REPO_ROOT });
+      execFileSync('python3', ['-c', [
+        'import json, pathlib, sys, zipfile',
+        'with zipfile.ZipFile(sys.argv[1]) as z:',
+        '    assert z.testzip() is None',
+        '    assert set(z.namelist()) == {"plugin.json", "mcp.json", "skills/hearth-meal-planning/SKILL.md"}',
+        '    assert z.read("skills/hearth-meal-planning/SKILL.md") == pathlib.Path("plugins/hearth/skills/hearth-meal-planning/SKILL.md").read_bytes()',
+        '    plugin = json.loads(z.read("plugin.json"))',
+        '    assert plugin["version"] == json.loads(pathlib.Path("plugins/hearth/.codex-plugin/plugin.json").read_text())["version"]',
+        '    server = json.loads(z.read("mcp.json"))["mcpServers"]["hearth"]',
+        '    assert server == {"type": "streamable-http", "url": "https://hearth.example.com/api/mcp", "extensions": {"com.openai": {"auth": {"type": "oauth", "client": {"mode": "dcr"}}}}}',
+      ].join('\n'), archive], { cwd: REPO_ROOT });
+      for (const url of ['http://hearth.example.com/api/mcp', 'https://user:pass@hearth.example.com/api/mcp', 'https://hearth.example.com/api/mcp?token=bad']) {
+        assert.throws(() => execFileSync('python3', ['scripts/build-chatgpt-plugin.py', '--url', url, '--output', path.join(temp, 'invalid.zip')], { cwd: REPO_ROOT, stdio: 'pipe' }));
+      }
+      assert.equal(fs.existsSync(path.join(temp, 'invalid.zip')), false);
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true });
     }
   });
 });
